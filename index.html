@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Wallets</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+* { box-sizing: border-box; }
+*:not(.no-transition) { transition: background-color .35s ease, border-color .35s ease, color .35s ease; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInScale { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+@keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes growBar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes shake { 10%,90% { transform: translateX(-1px); } 20%,80% { transform: translateX(2px); } 30%,50%,70% { transform: translateX(-4px); } 40%,60% { transform: translateX(4px); } }
+@keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.4); opacity: .6; } }
+@keyframes blobFloat1 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(40px,-30px) scale(1.08); } }
+@keyframes blobFloat2 { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(-50px,30px) scale(1.1); } }
+
+.bg-blobs { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.bg-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .25; }
+.bg-blob.b1 { width: 420px; height: 420px; top: -120px; left: -100px; background: #6D5DF4; animation: blobFloat1 22s ease-in-out infinite; }
+.bg-blob.b2 { width: 380px; height: 380px; bottom: -140px; right: -80px; background: #3E8BFF; animation: blobFloat2 26s ease-in-out infinite; }
+.bg-blob.b3 { width: 300px; height: 300px; top: 40%; left: 60%; background: #16C79A; animation: blobFloat1 30s ease-in-out infinite reverse; opacity: .15; }
+.theme-light .bg-blob { opacity: .18; }
+#app { position: relative; z-index: 1; animation: fadeIn .4s ease; }
+
+@keyframes floatDrift {
+  0% { transform: translate(0,0) rotate(0deg); }
+  50% { transform: translate(18px,-26px) rotate(10deg); }
+  100% { transform: translate(0,0) rotate(0deg); }
+}
+.float-glyph { position: absolute; font-size: 34px; opacity: .10; filter: blur(0.2px); animation: floatDrift ease-in-out infinite; user-select: none; }
+.theme-light .float-glyph { opacity: .16; }
+.float-glyph.g1 { top: 8%; left: 8%; font-size: 42px; animation-duration: 16s; }
+.float-glyph.g2 { top: 18%; right: 10%; font-size: 30px; animation-duration: 20s; animation-delay: 1s; }
+.float-glyph.g3 { top: 55%; left: 4%; font-size: 26px; animation-duration: 14s; animation-delay: 2s; }
+.float-glyph.g4 { bottom: 12%; right: 14%; font-size: 36px; animation-duration: 22s; animation-delay: .5s; }
+.float-glyph.g5 { bottom: 6%; left: 18%; font-size: 28px; animation-duration: 18s; animation-delay: 3s; }
+.float-glyph.g6 { top: 40%; right: 30%; font-size: 24px; animation-duration: 24s; animation-delay: 1.5s; }
+
+.shake-anim { animation: shake .4s ease; }
+
+:root {
+  --bg: #0A0C12;
+  --surface: #12151F;
+  --surface-2: #171B27;
+  --border: rgba(255,255,255,0.08);
+  --text: #F2F4F8;
+  --muted: #8890A6;
+  --danger: #FF6B6B;
+  --success: #34D399;
+  --glass-bg: rgba(255,255,255,0.035);
+  --sheen: rgba(255,255,255,0.28);
+  --card-shadow: rgba(0,0,0,0.55);
+  --tint-04: rgba(255,255,255,0.04);
+  --tint-045: rgba(255,255,255,0.045);
+  --tint-05: rgba(255,255,255,0.05);
+  --tint-06: rgba(255,255,255,0.06);
+  --tint-08: rgba(255,255,255,0.08);
+  --tint-15: rgba(255,255,255,0.15);
+  --tint-25: rgba(255,255,255,0.25);
+}
+.theme-light {
+  --bg: #F3F4F8;
+  --surface: #FFFFFF;
+  --surface-2: #ECEEF3;
+  --border: rgba(15,18,25,0.09);
+  --text: #171A21;
+  --muted: #6B7280;
+  --danger: #DC2626;
+  --success: #059669;
+  --glass-bg: rgba(15,18,25,0.03);
+  --sheen: rgba(255,255,255,0.5);
+  --card-shadow: rgba(15,18,25,0.18);
+  --tint-04: rgba(15,18,25,0.035);
+  --tint-045: rgba(15,18,25,0.04);
+  --tint-05: rgba(15,18,25,0.045);
+  --tint-06: rgba(15,18,25,0.055);
+  --tint-08: rgba(15,18,25,0.07);
+  --tint-15: rgba(15,18,25,0.14);
+  --tint-25: rgba(15,18,25,0.2);
+}
+
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+body { font-family: 'Inter', sans-serif; min-height: 100vh; }
+#app { min-height: 100vh; background: var(--bg); color: var(--text); }
+.font-display { font-family: 'Sora', sans-serif; }
+.font-mono { font-family: 'JetBrains Mono', monospace; }
+
+button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+input, select { font: inherit; color: inherit; }
+a { color: inherit; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+}
+
+.wrap { max-width: 768px; margin: 0 auto; padding: 32px 16px 96px; }
+@media (min-width: 640px) { .wrap { padding: 32px 24px 96px; } }
+
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.header-left { display: flex; align-items: center; gap: 8px; }
+.logo-box {
+  width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg,#6D5DF4,#3E8BFF); flex-shrink: 0;
+}
+.title { font-size: 20px; font-weight: 700; margin: 0; }
+.header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.save-indicator { display: none; align-items: center; gap: 6px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+@media (min-width: 640px) { .save-indicator { display: flex; } }
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--tint-25); transition: background .2s ease; }
+.save-dot.saving { background: #F5D020; animation: pulseDot .8s ease-in-out infinite; }
+.save-dot.saved { background: var(--success); }
+.save-dot.error { background: var(--danger); }
+
+.icon-btn {
+  display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 12px;
+  background: var(--tint-08); transition: background .15s ease, transform .08s ease;
+}
+.icon-btn:hover { background: var(--tint-15); }
+.icon-btn:active { transform: scale(0.9); }
+.pill-btn {
+  font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 12px; background: var(--tint-08);
+  display: flex; align-items: center; gap: 6px; transition: background .15s ease, transform .08s ease;
+}
+.pill-btn:hover { background: var(--tint-15); }
+.pill-btn:active { transform: scale(0.95); }
+.pill-btn.gradient { background: linear-gradient(135deg,#6D5DF4,#3E8BFF); color: #fff; }
+.pill-btn.gradient:hover { filter: brightness(1.08); background: linear-gradient(135deg,#6D5DF4,#3E8BFF); }
+
+.save-error { font-size: 12px; margin-bottom: 16px; color: var(--danger); }
+
+/* Theme toggle — a visible sliding pill instead of a plain icon button */
+.theme-toggle { display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--tint-08); transition: background .15s ease, transform .08s ease; }
+.theme-toggle:hover { background: var(--tint-15); }
+.theme-toggle:active { transform: scale(0.96); }
+.theme-toggle-track {
+  position: relative; width: 40px; height: 22px; border-radius: 999px;
+  background: linear-gradient(135deg,#2b3145,#171b27); border: 1px solid var(--border);
+  transition: background .3s ease;
+}
+.theme-toggle-track.is-light { background: linear-gradient(135deg,#FFE29A,#FFD36B); }
+.theme-toggle-knob {
+  position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; color: #F9A826; display: flex; align-items: center; justify-content: center;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), color .3s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+}
+.theme-toggle-track.is-light .theme-toggle-knob { transform: translateX(18px); color: #F5A623; }
+.theme-toggle-label { font-size: 13px; font-weight: 600; min-width: 32px; text-align: left; }
+
+/* Wallet icon picker */
+.icon-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.icon-pick-btn {
+  width: 40px; height: 40px; border-radius: 12px; font-size: 19px; display: flex; align-items: center; justify-content: center;
+  background: var(--tint-06); border: 1px solid var(--border); transition: transform .1s ease, background .15s ease, border-color .15s ease;
+}
+.icon-pick-btn:hover { background: var(--tint-15); transform: translateY(-2px); }
+.icon-pick-btn.selected { border-color: #6D5DF4; background: var(--tint-15); box-shadow: 0 0 0 2px rgba(109,93,244,0.35); transform: translateY(-2px) scale(1.05); }
+
+/* Wallet card icon glyph + detail badge */
+.wallet-card-icon-glyph {
+  position: absolute; right: 10px; bottom: 8px; font-size: 46px; line-height: 1; opacity: .22;
+  transform: rotate(-8deg); pointer-events: none; z-index: 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s ease;
+}
+.wallet-card:hover .wallet-card-icon-glyph, .wallet-card.active .wallet-card-icon-glyph { opacity: .34; transform: rotate(0deg) scale(1.08); }
+.detail-icon-badge {
+  width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; box-shadow: 0 10px 20px -8px var(--card-shadow); animation: fadeInScale .3s cubic-bezier(.2,.8,.2,1) both;
+}
+
+/* Carousel */
+.carousel-wrap { position: relative; margin-bottom: 32px; }
+.carousel { display: flex; gap: 16px; overflow-x: auto; padding: 4px 4px 8px; scroll-snap-type: x mandatory; }
+.wallet-card {
+  position: relative; overflow: hidden; flex-shrink: 0; width: 208px; height: 128px; border-radius: 24px;
+  padding: 16px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s ease, opacity .25s ease;
+  scroll-snap-align: start; color: #fff;
+  animation: cardIn .4s cubic-bezier(.2,.8,.2,1) both;
+}
+.wallet-card-lock-btn {
+  opacity: .85; background: rgba(0,0,0,0.18); transition: opacity .15s ease, background .15s ease, transform .08s ease;
+  width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff;
+}
+.wallet-card:hover .wallet-card-lock-btn, .wallet-card-lock-btn:focus-visible, .wallet-card-lock-btn.persistent { opacity: 1; }
+.wallet-card-lock-btn:hover { background: rgba(0,0,0,0.35); }
+.wallet-card-lock-btn:active { transform: scale(0.9); }
+.wallet-card-badges { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.wallet-card-masked { font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 600; line-height: 1; position: relative; z-index: 1; letter-spacing: 2px; }
+.wallet-card::after {
+  content: ""; position: absolute; top: -60%; left: -20%; width: 60%; height: 220%;
+  background: linear-gradient(115deg, var(--sheen) 0%, rgba(255,255,255,0) 60%);
+  transform: rotate(20deg); pointer-events: none;
+  animation: sheenSweep 6s ease-in-out infinite;
+}
+@keyframes sheenSweep {
+  0%, 100% { left: -20%; opacity: .55; }
+  50% { left: 90%; opacity: .9; }
+}
+.wallet-card:hover { transform: translateY(-6px) scale(1.03) rotate(-0.6deg); box-shadow: 0 20px 40px -14px var(--card-shadow); }
+.wallet-card.active:hover { transform: translateY(-8px) scale(1.04) rotate(-0.6deg); }
+.wallet-card.active { transform: translateY(-4px) scale(1.02); box-shadow: 0 24px 48px -16px var(--card-shadow); }
+.wallet-card:not(.active) { opacity: 0.55; }
+.wallet-card:not(.active):hover { opacity: 0.85; }
+.wallet-card-top { display: flex; align-items: flex-start; justify-content: space-between; position: relative; z-index: 1; }
+.wallet-card-name { font-family: 'Sora', sans-serif; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; }
+.wallet-delete-btn {
+  opacity: .85; background: rgba(0,0,0,0.18); transition: opacity .15s ease, background .15s ease, transform .08s ease;
+  width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff;
+}
+.wallet-card:hover .wallet-delete-btn, .wallet-delete-btn:focus-visible { opacity: 1; }
+.wallet-delete-btn:hover { background: rgba(0,0,0,0.35); }
+.wallet-delete-btn:active { transform: scale(0.9); }
+.wallet-card-balance { font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 600; line-height: 1; position: relative; z-index: 1; }
+.wallet-card-currency { font-family: 'JetBrains Mono', monospace; font-size: 10px; opacity: .75; margin-top: 4px; position: relative; z-index: 1; }
+.wallet-card-add {
+  flex-shrink: 0; width: 208px; height: 128px; border-radius: 24px; border: 2px dashed var(--tint-15);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--muted);
+}
+.carousel-nav {
+  display: none; position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%;
+  align-items: center; justify-content: center;
+}
+@media (min-width: 640px) { .carousel-nav { display: flex; } }
+.carousel-nav.left { left: -16px; }
+.carousel-nav.right { right: -16px; }
+
+/* Modals */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.6); padding: 16px; animation: fadeIn .18s ease;
+}
+.modal-overlay.bottom-sheet { align-items: flex-end; }
+@media (min-width: 640px) { .modal-overlay.bottom-sheet { align-items: center; } }
+@keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal { animation: modalIn .18s cubic-bezier(.2,.8,.2,1); width: 100%; border-radius: 24px; padding: 24px; }
+.modal.sm { max-width: 320px; }
+.modal.md { max-width: 384px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modal-title { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 700; margin: 0; }
+.modal-desc { font-size: 14px; margin-bottom: 20px; color: var(--muted); line-height: 1.5; }
+.field-label { font-size: 12px; font-weight: 500; color: var(--muted); display: block; margin-bottom: 6px; }
+.text-input {
+  width: 100%; padding: 10px 14px; border-radius: 12px; font-size: 14px; outline: none;
+  background: var(--tint-06); border: 1px solid var(--border); color: var(--text);
+}
+.text-input.mono { font-family: 'JetBrains Mono', monospace; }
+.text-input.input-error { border-color: var(--danger); box-shadow: 0 0 0 2px rgba(255,107,107,0.18); }
+.field-error-msg { font-size: 12px; color: var(--danger); margin: -10px 0 12px; }
+.field-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.field-row .grow { flex: 1; }
+.field-row .fixed { width: 112px; }
+.full-btn { width: 100%; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; text-align: center; }
+.btn-row { display: flex; gap: 8px; }
+.btn-row button { flex: 1; padding: 10px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+
+/* Wallet detail */
+.detail-card { border-radius: 24px; padding: 20px; animation: fadeInUp .35s cubic-bezier(.2,.8,.2,1) both; }
+@media (min-width: 640px) { .detail-card { padding: 28px; } }
+.detail-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+.balance-label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; margin: 0 0 4px; color: var(--muted); }
+.balance-amount { font-family: 'JetBrains Mono', monospace; font-size: 36px; font-weight: 600; margin: 0; }
+.balance-sub { font-size: 12px; margin: 4px 0 0; color: var(--muted); }
+.balance-amount.blurred { filter: blur(10px); user-select: none; }
+.lock-pill { font-size: 12px; font-weight: 600; padding: 6px 12px; border-radius: 10px; background: var(--tint-08); display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.lock-pill:hover { background: var(--tint-15); color: var(--text); }
+
+/* PIN gate */
+.pin-gate { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 48px 16px; animation: fadeInUp .35s ease both; }
+.pin-gate-icon { width: 56px; height: 56px; border-radius: 18px; display: flex; align-items: center; justify-content: center; background: var(--tint-08); color: var(--muted); margin-bottom: 16px; }
+.pin-gate-title { font-family: 'Sora', sans-serif; font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+.pin-gate-sub { font-size: 13px; color: var(--muted); margin: 0 0 20px; }
+.pin-dots-input { display: flex; gap: 10px; margin-bottom: 14px; }
+.pin-dot-box {
+  width: 44px; height: 52px; border-radius: 12px; background: var(--tint-06); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700;
+}
+.pin-dot-box.filled { border-color: #6D5DF4; background: var(--tint-08); }
+.pin-hidden-input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.pin-error-msg { font-size: 12px; color: var(--danger); margin-bottom: 10px; min-height: 16px; }
+.pin-gate-actions { display: flex; gap: 8px; }
+
+/* Spending chart */
+.chart-card { margin-bottom: 28px; }
+.chart-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.chart-stats { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.chart-svg-wrap { width: 100%; overflow: hidden; }
+.chart-bar { transform-origin: bottom; animation: growBar .5s cubic-bezier(.2,.8,.2,1) both; }
+.chart-bar:hover { opacity: .8; }
+.chart-line { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: drawLine 1s cubic-bezier(.2,.8,.2,1) both; }
+.chart-area { animation: fadeIn .8s ease .3s both; }
+.chart-point { opacity: 0; animation: fadeInScale .35s ease both; transform-origin: center; transform-box: fill-box; }
+.chart-point:hover { r: 4.5; }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
+.chart-empty { font-size: 13px; font-style: italic; color: var(--muted); padding: 20px 0; text-align: center; }
+.currency-menu-wrap { position: relative; display: flex; align-items: center; gap: 8px; }
+.currency-menu {
+  position: absolute; right: 0; top: 44px; z-index: 20; border-radius: 16px; padding: 8px; width: 176px;
+  max-height: 224px; overflow-y: auto;
+}
+.currency-item { width: 100%; text-align: left; font-size: 14px; padding: 8px 12px; border-radius: 10px; display: flex; justify-content: space-between; }
+.currency-item:hover { background: var(--tint-08); }
+
+.tx-form { margin-bottom: 28px; padding: 16px; border-radius: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--tint-04); }
+.tx-type-row { display: flex; gap: 8px; }
+.tx-type-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border-radius: 12px; font-size: 14px; font-weight: 600; background: var(--tint-05); }
+.tx-type-btn.active-expense { background: linear-gradient(135deg,#FF7A59,#FF3D77); color: #fff; }
+.tx-type-btn.active-topup { background: linear-gradient(135deg,#16C79A,#0B8A6D); color: #fff; }
+.tx-input-row { display: flex; flex-direction: column; gap: 8px; }
+@media (min-width: 640px) { .tx-input-row { flex-direction: row; } }
+.tx-amount-group { display: flex; gap: 8px; }
+.amount-input-wrap { position: relative; }
+.amount-symbol { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+.amount-input { font-family: 'JetBrains Mono', monospace; width: 128px; padding: 10px 8px 10px 28px; border-radius: 12px; font-size: 14px; outline: none; background: var(--tint-06); border: 1px solid var(--border); color: var(--text); }
+@media (max-width: 639px) { .amount-input { width: 120px; } }
+.calc-open-btn { padding: 0 12px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--tint-08); }
+.add-tx-btn { padding: 0 16px; border-radius: 12px; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 4px; background: linear-gradient(135deg,#6D5DF4,#3E8BFF); color: #fff; transition: transform .08s ease, filter .15s ease; }
+.add-tx-btn:hover { filter: brightness(1.1); }
+.add-tx-btn:active { transform: scale(0.95); }
+.tx-type-btn { transition: background .15s ease, transform .08s ease; }
+.tx-type-btn:active { transform: scale(0.97); }
+
+.section-label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 12px; color: var(--muted); }
+.empty-msg { font-size: 14px; font-style: italic; color: var(--muted); }
+.tx-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); animation: rowIn .3s ease both; }
+.tx-row-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tx-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tx-desc { font-size: 14px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; margin: 0; color: var(--muted); }
+.tx-row-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.tx-amount { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; }
+.tx-running { font-family: 'JetBrains Mono', monospace; font-size: 12px; width: 80px; text-align: right; color: var(--muted); display: none; }
+@media (min-width: 640px) { .tx-running { display: inline; } }
+.tx-delete { opacity: 0; transition: opacity .15s ease; display: flex; }
+.tx-row:hover .tx-delete { opacity: .6; }
+.tx-delete:hover { opacity: 1 !important; }
+
+.empty-state { text-align: center; padding: 64px 0; color: var(--muted); animation: fadeInUp .35s ease both; }
+.empty-state svg { opacity: .5; margin-bottom: 12px; }
+.empty-state-glyph { font-size: 64px; margin-bottom: 12px; animation: emptyBounce 2.4s ease-in-out infinite; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.25)); }
+@keyframes emptyBounce { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-4deg); } }
+.empty-state .big { font-family: 'Sora', sans-serif; font-size: 18px; font-weight: 600; margin: 0 0 4px; color: var(--text); }
+
+.fab {
+  position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg,#6D5DF4,#3E8BFF); color: #fff;
+  box-shadow: 0 12px 28px -8px var(--card-shadow); z-index: 30; transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease;
+  animation: fadeInScale .3s ease .1s both;
+}
+.fab:hover { transform: scale(1.08) rotate(8deg); box-shadow: 0 16px 34px -8px var(--card-shadow); }
+.fab:active { transform: scale(0.94); }
+.fab::before {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: -1;
+  background: linear-gradient(135deg,#6D5DF4,#3E8BFF); opacity: .55;
+  animation: fabPulse 2.6s ease-in-out infinite;
+}
+@keyframes fabPulse { 0%,100% { transform: scale(1); opacity: .45; } 50% { transform: scale(1.18); opacity: 0; } }
+
+.calc-display { font-family: 'JetBrains Mono', monospace; text-align: right; font-size: 36px; margin-bottom: 16px; padding: 16px 8px; border-radius: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--tint-04); }
+.calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.calc-btn { font-family: 'JetBrains Mono', monospace; font-size: 18px; border-radius: 12px; padding: 14px 0; background: var(--tint-045); transition: transform .08s ease, background .15s ease; }
+.calc-btn:active { transform: scale(0.92); }
+.calc-btn.op { background: linear-gradient(135deg,#6D5DF4,#3E8BFF); color: #fff; }
+.calc-btn.util { background: var(--tint-08); }
+.calc-btn.zero { grid-column: span 2; }
+.calc-use-btn { width: 100%; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; background: var(--success); color: #04241A; }
+
+.modal-overlay.no-anim, .modal.no-anim, .pin-gate.no-anim, .detail-card.no-anim { animation: none !important; }
+
+.print-only { display: none; }
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  html, body { background: #fff !important; }
+  .glass { background: #fff !important; backdrop-filter: none !important; border: none !important; box-shadow: none !important; }
+  * { color: #000 !important; }
+}
+</style>
+</head>
+<body>
+<div class="bg-blobs no-print">
+  <div class="bg-blob b1"></div><div class="bg-blob b2"></div><div class="bg-blob b3"></div>
+  <span class="float-glyph g1">💵</span>
+  <span class="float-glyph g2">📈</span>
+  <span class="float-glyph g3">🪙</span>
+  <span class="float-glyph g4">💎</span>
+  <span class="float-glyph g5">💳</span>
+  <span class="float-glyph g6">💸</span>
+</div>
+<div id="app"></div>
+
+<script>
+/* ---------------- constants ---------------- */
+const GRADIENTS = [
+  "linear-gradient(135deg,#6D5DF4 0%,#3E8BFF 100%)",
+  "linear-gradient(135deg,#16C79A 0%,#0B8A6D 100%)",
+  "linear-gradient(135deg,#FF7A59 0%,#FF3D77 100%)",
+  "linear-gradient(135deg,#F9A826 0%,#F5D020 100%)",
+  "linear-gradient(135deg,#8E2DE2 0%,#4A00E0 100%)",
+  "linear-gradient(135deg,#0093E9 0%,#80D0C7 100%)",
+];
+const ACCENT_SOLIDS = ["#6D5DF4", "#16C79A", "#FF7A59", "#F9A826", "#8E2DE2", "#0093E9"];
+const CURRENCIES = [
+  { code: "USD", symbol: "$", name: "US Dollar" },
+  { code: "EUR", symbol: "€", name: "Euro" },
+  { code: "GBP", symbol: "£", name: "British Pound" },
+  { code: "JPY", symbol: "¥", name: "Japanese Yen" },
+  { code: "INR", symbol: "₹", name: "Indian Rupee" },
+  { code: "AUD", symbol: "A$", name: "Australian Dollar" },
+  { code: "CAD", symbol: "C$", name: "Canadian Dollar" },
+  { code: "CNY", symbol: "¥", name: "Chinese Yuan" },
+  { code: "CHF", symbol: "Fr", name: "Swiss Franc" },
+  { code: "SGD", symbol: "S$", name: "Singapore Dollar" },
+  { code: "AED", symbol: "د.إ", name: "UAE Dirham" },
+  { code: "BRL", symbol: "R$", name: "Brazilian Real" },
+  { code: "MXN", symbol: "$", name: "Mexican Peso" },
+  { code: "ZAR", symbol: "R", name: "South African Rand" },
+  { code: "KRW", symbol: "₩", name: "South Korean Won" },
+  { code: "PKR", symbol: "₨", name: "Pakistani Rupee" },
+];
+
+/* ---------------- icons (inline svg) ---------------- */
+const ICON = {
+  plus: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+  trash: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  x: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="M6 6l12 12"/></svg>',
+  wallet: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+  walletBig: '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-1"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>',
+  down: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 4 4 4-4"/><path d="M12 8v8"/></svg>',
+  up: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>',
+  calc: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>',
+  calcBig: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>',
+  left: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  right: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>',
+  moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>',
+  lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  lockOpen: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>',
+  lockBig: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  printer: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  sparkle: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg>',
+};
+
+/* emoji icon set for wallets — gives every wallet a distinct visual identity */
+const WALLET_ICONS = ["👛","💳","🏦","💰","✈️","🍔","🎓","🚗","🏠","🎮","🛍️","❤️","🐷","🎬","☕","📱"];
+/* floating decorative glyphs for background flare */
+const FLOAT_GLYPHS = ["💵","💸","📈","💎","🪙","💳"];
+
+/* ---------------- helpers ---------------- */
+function uid(prefix) { return prefix + "_" + Date.now() + "_" + Math.floor(Math.random() * 10000); }
+
+function formatMoney(amount, code) {
+  const safeCode = code || "USD";
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency", currency: safeCode,
+      maximumFractionDigits: safeCode === "JPY" || safeCode === "KRW" ? 0 : 2,
+    }).format(amount);
+  } catch (e) {
+    const sym = (CURRENCIES.find((c) => c.code === safeCode) || {}).symbol || "";
+    const sign = amount < 0 ? "-" : "";
+    return sign + sym + Math.abs(amount).toFixed(2);
+  }
+}
+function formatDate(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString(undefined, { month: "short", day: "2-digit", year: "numeric" });
+}
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function hashPin(pin) {
+  let h = 5381;
+  for (let i = 0; i < pin.length; i++) { h = ((h * 33) ^ pin.charCodeAt(i)) >>> 0; }
+  return h.toString(36);
+}
+function buildSpendingChart(ledgerRows, startingTotal) {
+  const width = 560, height = 170, padTop = 18, padBottom = 26, padSide = 10;
+  const plotHeight = height - padTop - padBottom;
+  const plotWidth = width - padSide * 2;
+  const n = ledgerRows.length;
+  if (n === 0) return { width, height, points: [], segments: [], pathD: "", areaD: "", minValue: startingTotal, maxValue: startingTotal, baseline: height - padBottom };
+  const values = [startingTotal, ...ledgerRows.map((t) => t.running)];
+  const minValue = Math.min(...values);
+  const maxValue = Math.max(...values);
+  const range = (maxValue - minValue) || 1;
+  const count = values.length;
+  const points = values.map((v, i) => {
+    const x = count === 1 ? padSide : padSide + (i / (count - 1)) * plotWidth;
+    const y = padTop + (1 - (v - minValue) / range) * plotHeight;
+    return { x, y, value: v };
+  });
+  const segments = ledgerRows.map((t, i) => ({
+    x1: points[i].x, y1: points[i].y, x2: points[i + 1].x, y2: points[i + 1].y,
+    type: t.type, description: t.description, amount: t.amount, date: t.date, running: t.running,
+  }));
+  const pathD = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ");
+  const floor = height - padBottom;
+  const areaD = `${pathD} L ${points[points.length - 1].x.toFixed(2)} ${floor} L ${points[0].x.toFixed(2)} ${floor} Z`;
+  return { width, height, points, segments, pathD, areaD, minValue, maxValue, baseline: height - padBottom };
+}
+
+/* ---------------- state ---------------- */
+let state = {
+  wallets: [],
+  transactions: [],
+  activeWalletId: null,
+  loading: true,
+  saveError: false,
+  saveStatus: "idle", // idle | saving | saved | error
+  showNewWallet: false,
+  newWalletName: "",
+  newWalletAmount: "",
+  newWalletAmountError: false,
+  newWalletCurrency: "USD",
+  newWalletIcon: "👛",
+  txType: "expense",
+  txDesc: "",
+  txAmount: "",
+  showCalculator: false,
+  showCurrencyMenu: false,
+  theme: "dark",
+  confirmDeleteId: null,
+  calc: { display: "0", stored: null, operator: null, waitingForNew: false },
+  unlockedWalletIds: [],
+  unlockAttempt: { value: "", error: "" },
+  pinModal: null, // { walletId, mode: 'set'|'verify', verified, value, newValue, confirmValue, error }
+};
+let saveStatusTimer = null;
+let balanceAnim = { walletId: null, shown: null, raf: null };
+
+/* ---------------- persistence (localStorage) ---------------- */
+function loadData() {
+  try {
+    const raw = window.localStorage.getItem("finance-wallets-data-v2");
+    if (raw) {
+      const data = JSON.parse(raw);
+      state.wallets = data.wallets || [];
+      state.transactions = data.transactions || [];
+      if (state.wallets.length) state.activeWalletId = state.wallets[0].id;
+    }
+  } catch (e) { /* fresh start */ }
+  try {
+    const themePref = window.localStorage.getItem("finance-theme-pref");
+    if (themePref) state.theme = themePref === "light" ? "light" : "dark";
+  } catch (e) { /* default theme */ }
+  state.loading = false;
+  render();
+}
+
+function persist(nextWallets, nextTransactions) {
+  state.saveStatus = "saving";
+  render();
+  if (saveStatusTimer) clearTimeout(saveStatusTimer);
+  try {
+    window.localStorage.setItem("finance-wallets-data-v2", JSON.stringify({ wallets: nextWallets, transactions: nextTransactions }));
+    state.saveError = false;
+    state.saveStatus = "saved";
+  } catch (e) {
+    state.saveError = true;
+    state.saveStatus = "error";
+  }
+  render();
+  saveStatusTimer = setTimeout(() => { state.saveStatus = "idle"; render(); }, 2200);
+}
+
+function toggleTheme() {
+  state.theme = state.theme === "dark" ? "light" : "dark";
+  render();
+  try { window.localStorage.setItem("finance-theme-pref", state.theme); } catch (e) { /* ignore */ }
+}
+
+/* ---------------- actions ---------------- */
+function handleImportFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (evt) => {
+    try {
+      const data = JSON.parse(evt.target.result);
+      const importedWallets = data.wallets || [];
+      const importedTx = data.transactions || [];
+      state.wallets = importedWallets;
+      state.transactions = importedTx;
+      if (importedWallets.length) state.activeWalletId = importedWallets[0].id;
+      persist(importedWallets, importedTx);
+      render();
+    } catch (err) {
+      state.saveError = true;
+      render();
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+function handleAddWallet() {
+  const name = state.newWalletName.trim() || "Wallet";
+  const amt = parseFloat(state.newWalletAmount);
+  if (state.newWalletAmount.trim() === "" || isNaN(amt) || amt < 0) {
+    state.newWalletAmountError = true;
+    render();
+    return;
+  }
+  state.newWalletAmountError = false;
+  const wallet = {
+    id: uid("wallet"), name, startingTotal: amt, currency: state.newWalletCurrency,
+    icon: state.newWalletIcon || "👛",
+    gradient: GRADIENTS[state.wallets.length % GRADIENTS.length],
+    accent: ACCENT_SOLIDS[state.wallets.length % ACCENT_SOLIDS.length],
+    createdAt: new Date().toISOString(),
+    pinHash: null,
+  };
+  const next = [...state.wallets, wallet];
+  state.wallets = next;
+  state.activeWalletId = wallet.id;
+  persist(next, state.transactions);
+  state.newWalletName = ""; state.newWalletAmount = ""; state.newWalletCurrency = "USD"; state.newWalletIcon = "👛";
+  state.newWalletAmountError = false;
+  state.showNewWallet = false;
+  render();
+  setTimeout(() => {
+    const carousel = document.getElementById("carousel");
+    if (carousel) carousel.scrollLeft = carousel.scrollWidth;
+  }, 50);
+}
+
+function handleDeleteWallet(id) {
+  const nextWallets = state.wallets.filter((w) => w.id !== id);
+  const nextTx = state.transactions.filter((t) => t.walletId !== id);
+  state.wallets = nextWallets;
+  state.transactions = nextTx;
+  state.unlockedWalletIds = state.unlockedWalletIds.filter((wid) => wid !== id);
+  if (state.activeWalletId === id) state.activeWalletId = nextWallets.length ? nextWallets[0].id : null;
+  persist(nextWallets, nextTx);
+  state.confirmDeleteId = null;
+  render();
+}
+
+/* ---------------- PIN handling ---------------- */
+function openPinManage(walletId) {
+  const w = state.wallets.find((x) => x.id === walletId);
+  if (!w) return;
+  state.pinModal = {
+    walletId, mode: w.pinHash ? "verify" : "set", verified: !w.pinHash,
+    value: "", newValue: "", confirmValue: "", error: "",
+  };
+  render();
+}
+function closePinModal() { state.pinModal = null; render(); }
+function submitPinVerify() {
+  const pm = state.pinModal;
+  const w = state.wallets.find((x) => x.id === pm.walletId);
+  if (!w) return;
+  if (hashPin(pm.value) === w.pinHash) {
+    pm.verified = true; pm.value = ""; pm.error = "";
+  } else {
+    pm.error = "Incorrect PIN"; pm.value = "";
+  }
+  render();
+}
+function submitPinSetOrChange() {
+  const pm = state.pinModal;
+  if (!/^\d{4}$/.test(pm.newValue)) { pm.error = "PIN must be exactly 4 digits"; render(); return; }
+  if (pm.newValue !== pm.confirmValue) { pm.error = "PINs don't match"; pm.confirmValue = ""; render(); return; }
+  const next = state.wallets.map((w) => (w.id === pm.walletId ? { ...w, pinHash: hashPin(pm.newValue) } : w));
+  state.wallets = next;
+  persist(next, state.transactions);
+  closePinModal();
+}
+function removePin() {
+  const pm = state.pinModal;
+  const next = state.wallets.map((w) => (w.id === pm.walletId ? { ...w, pinHash: null } : w));
+  state.wallets = next;
+  state.unlockedWalletIds = state.unlockedWalletIds.filter((wid) => wid !== pm.walletId);
+  persist(next, state.transactions);
+  closePinModal();
+}
+function submitUnlockAttempt() {
+  const w = state.wallets.find((x) => x.id === state.activeWalletId);
+  if (!w) return;
+  if (hashPin(state.unlockAttempt.value) === w.pinHash) {
+    state.unlockedWalletIds = [...state.unlockedWalletIds, w.id];
+    state.unlockAttempt = { value: "", error: "" };
+  } else {
+    state.unlockAttempt = { value: "", error: "Incorrect PIN" };
+  }
+  render();
+}
+function lockActiveWallet() {
+  state.unlockedWalletIds = state.unlockedWalletIds.filter((wid) => wid !== state.activeWalletId);
+  state.unlockAttempt = { value: "", error: "" };
+  render();
+}
+
+function handleChangeCurrency(code) {
+  const next = state.wallets.map((w) => (w.id === state.activeWalletId ? { ...w, currency: code } : w));
+  state.wallets = next;
+  persist(next, state.transactions);
+  state.showCurrencyMenu = false;
+  render();
+}
+
+function handleAddTransaction(e) {
+  e.preventDefault();
+  if (!state.activeWalletId) return;
+  const amt = parseFloat(state.txAmount);
+  if (isNaN(amt) || amt <= 0) return;
+  const tx = {
+    id: uid("tx"), walletId: state.activeWalletId,
+    description: state.txDesc.trim() || (state.txType === "expense" ? "Expense" : "Funds added"),
+    amount: amt, type: state.txType, date: new Date().toISOString(),
+  };
+  const next = [...state.transactions, tx];
+  state.transactions = next;
+  persist(state.wallets, next);
+  state.txDesc = ""; state.txAmount = "";
+  render();
+}
+
+function handleDeleteTransaction(id) {
+  const next = state.transactions.filter((t) => t.id !== id);
+  state.transactions = next;
+  persist(state.wallets, next);
+  render();
+}
+
+function scrollCarousel(dir) {
+  const carousel = document.getElementById("carousel");
+  if (!carousel) return;
+  carousel.scrollBy({ left: dir * 240, behavior: "smooth" });
+}
+
+/* ---------------- calculator logic ---------------- */
+function round(n) { return Math.round(n * 1e8) / 1e8; }
+function calcCompute(a, b, op) {
+  switch (op) {
+    case "+": return a + b;
+    case "-": return a - b;
+    case "×": return a * b;
+    case "÷": return b === 0 ? 0 : a / b;
+    default: return b;
+  }
+}
+function calcPress(label) {
+  const c = state.calc;
+  if (label === "C") { state.calc = { display: "0", stored: null, operator: null, waitingForNew: false }; render(); return; }
+  if (label === "⌫") { if (!c.waitingForNew) c.display = c.display.length > 1 ? c.display.slice(0, -1) : "0"; render(); return; }
+  if (label === "=") {
+    if (c.operator && c.stored !== null) {
+      const result = calcCompute(c.stored, parseFloat(c.display), c.operator);
+      c.display = String(round(result)); c.stored = null; c.operator = null; c.waitingForNew = true;
+    }
+    render(); return;
+  }
+  if (["+", "-", "×", "÷"].includes(label)) {
+    const inputValue = parseFloat(c.display);
+    if (c.stored === null) { c.stored = inputValue; }
+    else if (c.operator) {
+      const result = calcCompute(c.stored, inputValue, c.operator);
+      c.stored = result; c.display = String(round(result));
+    }
+    c.waitingForNew = true; c.operator = label;
+    render(); return;
+  }
+  if (label === ".") {
+    if (c.waitingForNew) { c.display = "0."; c.waitingForNew = false; }
+    else if (!c.display.includes(".")) c.display += ".";
+    render(); return;
+  }
+  // digit
+  if (c.waitingForNew) { c.display = label; c.waitingForNew = false; }
+  else { c.display = c.display === "0" ? label : c.display + label; }
+  render();
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  const app = document.getElementById("app");
+  const themeClass = state.theme === "light" ? "theme-light" : "";
+
+  // these were already on screen before this render — skip re-playing their entrance
+  // animation so typing a PIN or tapping the calculator doesn't make them jump/slide.
+  const pinModalWasOpen = !!document.getElementById("modal-pin");
+  const calcWasOpen = !!document.getElementById("modal-calc");
+  const lockGateWasOpen = !!document.getElementById("unlock-pin-input");
+
+  if (state.loading) {
+    app.className = themeClass;
+    app.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;"><p style="color:var(--muted)">Loading your wallets…</p></div>`;
+    return;
+  }
+
+  app.className = themeClass;
+
+  const activeWallet = state.wallets.find((w) => w.id === state.activeWalletId) || null;
+  const walletTx = state.transactions
+    .filter((t) => t.walletId === state.activeWalletId)
+    .sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  let ledgerRows = [];
+  if (activeWallet) {
+    let running = activeWallet.startingTotal;
+    ledgerRows = walletTx.map((t) => {
+      running = t.type === "expense" ? running - t.amount : running + t.amount;
+      return { ...t, running };
+    });
+  }
+  const balance = ledgerRows.length ? ledgerRows[ledgerRows.length - 1].running : (activeWallet ? activeWallet.startingTotal : 0);
+  const totalSpent = walletTx.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const currencySymbol = (CURRENCIES.find((c) => c.code === (activeWallet ? activeWallet.currency : "USD")) || {}).symbol || "$";
+  const spendingChart = activeWallet ? buildSpendingChart(ledgerRows, activeWallet.startingTotal) : buildSpendingChart([], 0);
+  const isWalletLocked = !!(activeWallet && activeWallet.pinHash && !state.unlockedWalletIds.includes(activeWallet.id));
+
+  let html = "";
+
+  /* header */
+  html += `
+  <div class="wrap">
+    <div class="header no-print">
+      <div class="header-left">
+        <div class="logo-box">${ICON.wallet}</div>
+        <h1 class="title font-display">Wallets</h1>
+      </div>
+      <div class="header-actions">
+        <span class="save-indicator">
+          <span class="save-dot ${state.saveStatus === "saving" ? "saving" : state.saveStatus === "saved" ? "saved" : state.saveStatus === "error" ? "error" : ""}"></span>
+          ${state.saveStatus === "saving" ? "Saving…" : state.saveStatus === "saved" ? "Saved" : state.saveStatus === "error" ? "Save failed" : "All changes saved"}
+        </span>
+        <button class="theme-toggle" id="btn-theme" title="Toggle theme" aria-label="Toggle theme">
+          <span class="theme-toggle-track ${state.theme === "light" ? "is-light" : ""}">
+            <span class="theme-toggle-knob">${state.theme === "dark" ? ICON.moon : ICON.sun}</span>
+          </span>
+          <span class="theme-toggle-label">${state.theme === "dark" ? "Dark" : "Light"}</span>
+        </button>
+        <label class="pill-btn" title="Restore from a backup file">
+          Import
+          <input type="file" accept="application/json" id="import-input" style="display:none" />
+        </label>
+        <button class="pill-btn gradient" id="btn-new-wallet">${ICON.plus} New wallet</button>
+      </div>
+    </div>`;
+
+  /* carousel */
+  if (state.wallets.length > 0) {
+    html += `<div class="carousel-wrap no-print">
+      <div class="carousel no-scrollbar" id="carousel">`;
+    state.wallets.forEach((w, i) => {
+      const isActive = w.id === state.activeWalletId;
+      const wSpent = state.transactions.filter((t) => t.walletId === w.id && t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const wAdded = state.transactions.filter((t) => t.walletId === w.id && t.type === "topup").reduce((s, t) => s + t.amount, 0);
+      const wBalance = w.startingTotal - wSpent + wAdded;
+      const isLocked = !!w.pinHash && !state.unlockedWalletIds.includes(w.id);
+      html += `
+      <div class="wallet-card ${isActive ? "active" : ""}" style="background:${w.gradient};animation-delay:${i * 45}ms" data-wallet-id="${w.id}" data-action="select-wallet">
+        <span class="wallet-card-icon-glyph">${w.icon || "👛"}</span>
+        <div class="wallet-card-top">
+          <span class="wallet-card-name">${escapeHtml(w.name)}</span>
+          <div class="wallet-card-badges">
+            <button class="wallet-card-lock-btn ${w.pinHash ? "persistent" : ""}" data-action="manage-pin" data-wallet-id="${w.id}" aria-label="${w.pinHash ? "Manage PIN" : "Set PIN"}" title="${w.pinHash ? "Manage PIN" : "Set a PIN"}">${w.pinHash ? ICON.lock : ICON.lockOpen}</button>
+            <button class="wallet-delete-btn" data-action="confirm-delete-wallet" data-wallet-id="${w.id}" aria-label="Delete ${escapeHtml(w.name)}" title="Delete wallet">${ICON.trash}</button>
+          </div>
+        </div>
+        <div>
+          ${isLocked
+            ? `<p class="wallet-card-masked">•••• ••</p>`
+            : `<p class="wallet-card-balance">${formatMoney(wBalance, w.currency)}</p>`}
+          <p class="wallet-card-currency">${w.currency}</p>
+        </div>
+      </div>`;
+    });
+    html += `
+        <div class="wallet-card-add" data-action="open-new-wallet">${ICON.plus}</div>
+      </div>`;
+    if (state.wallets.length > 2) {
+      html += `
+      <button class="carousel-nav left glass" data-action="scroll-left">${ICON.left}</button>
+      <button class="carousel-nav right glass" data-action="scroll-right">${ICON.right}</button>`;
+    }
+    html += `</div>`;
+  }
+
+  if (state.saveError) {
+    html += `<p class="save-error no-print">Couldn't save just now — your changes may not persist.</p>`;
+  }
+
+  /* active wallet detail */
+  if (!activeWallet) {
+    html += `
+    <div class="empty-state no-print">
+      <div class="empty-state-glyph">👛</div>
+      <p class="big">No wallet open</p>
+      <p>Create one above to start tracking expenses.</p>
+    </div>`;
+  } else if (isWalletLocked) {
+    html += `<div class="glass detail-card no-print ${lockGateWasOpen ? "no-anim" : ""}">
+      <div class="pin-gate ${lockGateWasOpen ? "no-anim" : ""}">
+        <div class="pin-gate-icon">${ICON.lockBig}</div>
+        <p class="pin-gate-title">${escapeHtml(activeWallet.name)} is locked</p>
+        <p class="pin-gate-sub">Enter the 4-digit PIN to view this wallet</p>
+        <div class="pin-dots-input ${state.unlockAttempt.error ? "shake-anim" : ""}">
+          ${[0, 1, 2, 3].map((i) => `<div class="pin-dot-box ${state.unlockAttempt.value.length > i ? "filled" : ""}">${state.unlockAttempt.value.length > i ? "•" : ""}</div>`).join("")}
+        </div>
+        <input class="pin-hidden-input" id="unlock-pin-input" type="tel" inputmode="numeric" autocomplete="off" maxlength="4" value="${state.unlockAttempt.value}" autofocus />
+        <p class="pin-error-msg">${state.unlockAttempt.error || ""}</p>
+        <div class="pin-gate-actions">
+          <button class="pill-btn gradient" id="btn-unlock-submit">${ICON.lockOpen} Unlock</button>
+        </div>
+      </div>
+    </div>`;
+  } else {
+    html += `<div class="glass detail-card">
+      <div class="detail-top no-print">
+        <div style="display:flex;align-items:flex-start;gap:14px;">
+          <div class="detail-icon-badge" style="background:${activeWallet.gradient}">${activeWallet.icon || "👛"}</div>
+          <div>
+            <p class="balance-label">Balance</p>
+            <p class="balance-amount" id="balance-amount-el">${formatMoney(balance, activeWallet.currency)}</p>
+            <p class="balance-sub">Spent ${formatMoney(totalSpent, activeWallet.currency)} of ${formatMoney(activeWallet.startingTotal, activeWallet.currency)}</p>
+          </div>
+        </div>
+        <div class="currency-menu-wrap" style="flex-wrap:wrap;justify-content:flex-end;">
+          ${activeWallet.pinHash ? `<button class="lock-pill" id="btn-lock-wallet" title="Lock this wallet">${ICON.lock} Lock</button>` : ""}
+          <button class="pill-btn" id="btn-currency-toggle">${activeWallet.currency} ▾</button>
+          ${state.showCurrencyMenu ? `
+          <div class="currency-menu glass no-scrollbar" id="currency-menu">
+            ${CURRENCIES.map((c) => `<button class="currency-item" data-action="set-currency" data-code="${c.code}"><span>${c.code}</span><span style="color:var(--muted)">${c.symbol}</span></button>`).join("")}
+          </div>` : ""}
+        </div>
+      </div>
+
+      <form class="tx-form no-print" id="tx-form">
+        <div class="tx-type-row">
+          <button type="button" class="tx-type-btn ${state.txType === "expense" ? "active-expense" : ""}" data-action="set-tx-type" data-type="expense">${ICON.down} Expense</button>
+          <button type="button" class="tx-type-btn ${state.txType === "topup" ? "active-topup" : ""}" data-action="set-tx-type" data-type="topup">${ICON.up} Add funds</button>
+        </div>
+        <div class="tx-input-row">
+          <input class="text-input" id="tx-desc" placeholder="What was it for?" value="${escapeHtml(state.txDesc)}" style="flex:1" />
+          <div class="tx-amount-group">
+            <div class="amount-input-wrap">
+              <span class="amount-symbol">${currencySymbol}</span>
+              <input class="amount-input" id="tx-amount" placeholder="0.00" type="number" min="0.01" step="0.01" value="${escapeHtml(state.txAmount)}" />
+            </div>
+            <button type="button" class="calc-open-btn" id="btn-open-calc" aria-label="Open calculator">${ICON.calc}</button>
+            <button type="submit" class="add-tx-btn">${ICON.plus} Add</button>
+          </div>
+        </div>
+      </form>
+
+      <div class="no-print chart-card">
+        <div class="chart-head">
+          <p class="section-label" style="margin-bottom:0;">Balance trend</p>
+          ${ledgerRows.length ? `<span class="chart-stats">now ${formatMoney(balance, activeWallet.currency)}</span>` : ""}
+        </div>
+        ${ledgerRows.length === 0 ? `<p class="chart-empty">Add a transaction to see your balance trend here.</p>` : `
+        <div class="chart-svg-wrap">
+          <svg viewBox="0 0 ${spendingChart.width} ${spendingChart.height}" width="100%" height="140" preserveAspectRatio="none">
+            <line x1="10" y1="${spendingChart.baseline}" x2="${spendingChart.width - 10}" y2="${spendingChart.baseline}" stroke="var(--border)" stroke-width="1" />
+            <defs>
+              <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#6D5DF4" />
+                <stop offset="100%" stop-color="#3E8BFF" />
+              </linearGradient>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6D5DF4" stop-opacity="0.28" />
+                <stop offset="100%" stop-color="#6D5DF4" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path d="${spendingChart.areaD}" fill="url(#areaGrad)" stroke="none" class="chart-area" />
+            <path d="${spendingChart.pathD}" fill="none" stroke="url(#lineGrad)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" class="chart-line" />
+            ${spendingChart.segments.map((s, i) => `
+              <circle class="chart-point" style="animation-delay:${i * 25}ms" cx="${s.x2}" cy="${s.y2}" r="3.2" fill="${s.type === "expense" ? "var(--danger)" : "var(--success)"}" stroke="var(--surface)" stroke-width="1.5">
+                <title>${escapeHtml(s.description)} — ${s.type === "expense" ? "-" : "+"}${formatMoney(s.amount, activeWallet.currency)} — ${formatDate(s.date)} — balance ${formatMoney(s.running, activeWallet.currency)}</title>
+              </circle>`).join("")}
+          </svg>
+        </div>`}
+      </div>
+
+      <div class="no-print">
+        <p class="section-label">History</p>
+        ${ledgerRows.length === 0 ? `<p class="empty-msg">Nothing logged yet. Add your first expense above.</p>` : `
+        <div>
+          ${ledgerRows.slice().reverse().map((t, i) => `
+          <div class="tx-row" style="animation-delay:${Math.min(i, 8) * 30}ms">
+            <div class="tx-row-left">
+              <div class="tx-icon" style="background:${t.type === "expense" ? "rgba(255,107,107,0.15)" : "rgba(52,211,153,0.15)"}">
+                ${t.type === "expense" ? `<span style="color:var(--danger);display:flex">${ICON.down}</span>` : `<span style="color:var(--success);display:flex">${ICON.up}</span>`}
+              </div>
+              <div style="min-width:0">
+                <p class="tx-desc">${escapeHtml(t.description)}</p>
+                <p class="tx-date">${formatDate(t.date)}</p>
+              </div>
+            </div>
+            <div class="tx-row-right">
+              <span class="tx-amount" style="color:${t.type === "expense" ? "var(--danger)" : "var(--success)"}">${t.type === "expense" ? "-" : "+"}${formatMoney(t.amount, activeWallet.currency)}</span>
+              <span class="tx-running">${formatMoney(t.running, activeWallet.currency)}</span>
+              <button class="tx-delete" data-action="delete-tx" data-tx-id="${t.id}">${ICON.trash}</button>
+            </div>
+          </div>`).join("")}
+        </div>`}
+      </div>
+
+      <div class="print-only font-mono" style="color:#000">
+        <div style="text-align:center;border-bottom:1px dashed #000;padding-bottom:12px;margin-bottom:12px;">
+          <p style="font-size:26px;margin:0 0 4px;">${activeWallet.icon || "👛"}</p>
+          <p style="font-size:16px;font-weight:700;">${escapeHtml(activeWallet.name.toUpperCase())}</p>
+          <p style="font-size:11px;">Account statement · ${new Date().toLocaleDateString()}</p>
+        </div>
+        <div style="font-size:11px;margin-bottom:14px;">Starting balance: ${formatMoney(activeWallet.startingTotal, activeWallet.currency)}</div>
+        ${ledgerRows.length > 0 ? `
+        <div style="margin-bottom:18px;">
+          <p style="font-size:11px;font-weight:700;margin-bottom:6px;letter-spacing:.5px;">BALANCE OVERVIEW</p>
+          <svg viewBox="0 0 ${spendingChart.width} ${spendingChart.height}" width="100%" height="${spendingChart.height}" style="display:block;border:1px solid #000;border-radius:4px;">
+            <line x1="10" y1="${spendingChart.baseline}" x2="${spendingChart.width - 10}" y2="${spendingChart.baseline}" stroke="#000" stroke-width="1" />
+            <path d="${spendingChart.pathD}" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" />
+            ${spendingChart.segments.map((s) => `<circle cx="${s.x2}" cy="${s.y2}" r="2.4" fill="${s.type === "expense" ? "#A6432E" : "#1E7A4C"}" />`).join("")}
+          </svg>
+          <div style="display:flex;justify-content:space-between;font-size:9px;margin-top:3px;opacity:.7;">
+            <span>${formatDate(ledgerRows[0].date)}</span>
+            <span>${ledgerRows.length} transaction${ledgerRows.length === 1 ? "" : "s"} · low ${formatMoney(spendingChart.minValue, activeWallet.currency)} · high ${formatMoney(spendingChart.maxValue, activeWallet.currency)}</span>
+            <span>${formatDate(ledgerRows[ledgerRows.length - 1].date)}</span>
+          </div>
+        </div>` : ""}
+        <p style="font-size:11px;font-weight:700;margin-bottom:6px;letter-spacing:.5px;">ALL TRANSACTIONS</p>
+        ${ledgerRows.map((t) => `
+        <div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;">
+          <span>${formatDate(t.date)} — ${escapeHtml(t.description)}</span>
+          <span>${t.type === "expense" ? "-" : "+"}${formatMoney(t.amount, activeWallet.currency)}</span>
+        </div>`).join("")}
+        <div style="border-top:1px dashed #000;margin-top:10px;padding-top:10px;display:flex;justify-content:space-between;font-weight:700;">
+          <span>TOTAL SPENT</span><span>${formatMoney(totalSpent, activeWallet.currency)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-weight:700;">
+          <span>REMAINING BALANCE</span><span>${formatMoney(balance, activeWallet.currency)}</span>
+        </div>
+        <p style="text-align:center;font-size:10px;margin-top:16px;">*** thank you ***</p>
+      </div>
+    </div>`;
+  }
+
+  html += `</div>`; // .wrap
+
+  /* fab */
+  html += `<button class="fab no-print" id="btn-fab-calc" aria-label="Open calculator">${ICON.calcBig}</button>`;
+
+  /* new wallet modal */
+  if (state.showNewWallet) {
+    html += `
+    <div class="modal-overlay" id="overlay-new-wallet">
+      <div class="modal md glass" id="modal-new-wallet">
+        <div class="modal-head">
+          <h3 class="modal-title font-display">New wallet</h3>
+          <button id="btn-close-new-wallet" style="color:var(--muted)">${ICON.x}</button>
+        </div>
+        <label class="field-label">Icon</label>
+        <div class="icon-picker" id="icon-picker">
+          ${WALLET_ICONS.map((ic) => `<button type="button" class="icon-pick-btn ${ic === state.newWalletIcon ? "selected" : ""}" data-action="pick-wallet-icon" data-icon="${ic}">${ic}</button>`).join("")}
+        </div>
+        <label class="field-label">Name <span style="opacity:.6;">(optional)</span></label>
+        <input class="text-input" id="input-wallet-name" placeholder="e.g. Travel, Groceries" value="${escapeHtml(state.newWalletName)}" style="width:100%;margin-bottom:16px;" />
+        <div class="field-row">
+          <div class="grow">
+            <label class="field-label">Starting balance</label>
+            <input class="text-input mono ${state.newWalletAmountError ? "input-error" : ""}" id="input-wallet-amount" placeholder="0.00" type="number" min="0" step="0.01" value="${escapeHtml(state.newWalletAmount)}" style="margin-top:6px;" />
+            ${state.newWalletAmountError ? `<p class="field-error-msg" id="wallet-amount-error-msg">Enter a starting balance</p>` : ""}
+          </div>
+          <div class="fixed">
+            <label class="field-label">Currency</label>
+            <select class="text-input" id="input-wallet-currency" style="margin-top:6px;">
+              ${CURRENCIES.map((c) => `<option value="${c.code}" ${c.code === state.newWalletCurrency ? "selected" : ""}>${c.code}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <button class="full-btn" id="btn-create-wallet" style="background:linear-gradient(135deg,#6D5DF4,#3E8BFF);color:#fff;">Create wallet</button>
+      </div>
+    </div>`;
+  }
+
+  /* pin manage modal */
+  if (state.pinModal) {
+    const pm = state.pinModal;
+    const pw = state.wallets.find((x) => x.id === pm.walletId) || {};
+    html += `
+    <div class="modal-overlay ${pinModalWasOpen ? "no-anim" : ""}" id="overlay-pin">
+      <div class="modal sm glass ${pinModalWasOpen ? "no-anim" : ""}" id="modal-pin">
+        <div class="modal-head">
+          <h3 class="modal-title font-display">${pw.pinHash ? "Manage PIN" : "Set a PIN"}</h3>
+          <button id="btn-close-pin-modal" style="color:var(--muted)">${ICON.x}</button>
+        </div>
+        <p class="modal-desc" style="margin-bottom:16px;">${escapeHtml(pw.name || "")}</p>
+        ${!pm.verified ? `
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div class="pin-dots-input ${pm.error ? "shake-anim" : ""}">
+            ${[0, 1, 2, 3].map((i) => `<div class="pin-dot-box ${pm.value.length > i ? "filled" : ""}">${pm.value.length > i ? "•" : ""}</div>`).join("")}
+          </div>
+          <input class="pin-hidden-input" id="pin-verify-input" type="tel" inputmode="numeric" autocomplete="off" maxlength="4" value="${pm.value}" autofocus />
+          <p class="pin-error-msg">${pm.error || "Enter the current PIN"}</p>
+        </div>` : `
+        <label class="field-label">${pw.pinHash ? "New PIN" : "Choose a 4-digit PIN"}</label>
+        <input class="text-input mono" id="pin-new-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" value="${pm.newValue}" style="width:100%;margin-bottom:12px;letter-spacing:4px;" autofocus />
+        <label class="field-label">Confirm PIN</label>
+        <input class="text-input mono" id="pin-confirm-input" type="tel" inputmode="numeric" maxlength="4" placeholder="••••" value="${pm.confirmValue}" style="width:100%;margin-bottom:8px;letter-spacing:4px;" />
+        <p class="pin-error-msg">${pm.error || ""}</p>
+        <button class="full-btn" id="btn-pin-save" style="background:linear-gradient(135deg,#6D5DF4,#3E8BFF);color:#fff;margin-bottom:${pw.pinHash ? "10px" : "0"};">${pw.pinHash ? "Update PIN" : "Set PIN"}</button>
+        ${pw.pinHash ? `<button class="full-btn" id="btn-pin-remove" style="background:var(--danger);color:#fff;">Remove PIN</button>` : ""}
+        `}
+      </div>
+    </div>`;
+  }
+
+  /* delete confirm modal */
+  if (state.confirmDeleteId) {
+    const w = state.wallets.find((w) => w.id === state.confirmDeleteId) || {};
+    html += `
+    <div class="modal-overlay" id="overlay-confirm-delete">
+      <div class="modal sm glass" id="modal-confirm-delete">
+        <h3 class="modal-title font-display">Delete this wallet?</h3>
+        <p class="modal-desc">This removes "${escapeHtml(w.name || "")}" and all of its transactions. This can't be undone.</p>
+        <div class="btn-row">
+          <button id="btn-cancel-delete" style="background:var(--tint-08);">Cancel</button>
+          <button id="btn-confirm-delete" style="background:var(--danger);color:#fff;">Delete</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  /* calculator modal */
+  if (state.showCalculator) {
+    const buttons = ["C", "⌫", "÷", "7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "="];
+    html += `
+    <div class="modal-overlay bottom-sheet ${calcWasOpen ? "no-anim" : ""}" id="overlay-calc">
+      <div class="modal sm glass font-display ${calcWasOpen ? "no-anim" : ""}" id="modal-calc">
+        <div class="modal-head" style="margin-bottom:16px;">
+          <span style="font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--muted);">${ICON.calc} Calculator</span>
+          <button id="btn-close-calc" style="color:var(--muted)">${ICON.x}</button>
+        </div>
+        <div class="calc-display">${state.calc.display}</div>
+        <div class="calc-grid">
+          ${buttons.map((label) => {
+            const isOperator = ["÷", "×", "-", "+", "="].includes(label);
+            const isUtility = label === "C" || label === "⌫";
+            const span = label === "0" ? "zero" : "";
+            const cls = isOperator ? "op" : isUtility ? "util" : "";
+            return `<button class="calc-btn ${cls} ${span}" data-action="calc-press" data-label="${label === '"' ? "&quot;" : label}">${label}</button>`;
+          }).join("")}
+        </div>
+        <button class="calc-use-btn" id="btn-calc-use">Use this amount →</button>
+      </div>
+    </div>`;
+  }
+
+  app.innerHTML = html;
+  attachEvents();
+
+  if (activeWallet && !isWalletLocked) {
+    const balEl = document.getElementById("balance-amount-el");
+    animateBalanceTo(balEl, activeWallet.id, balance, activeWallet.currency);
+  }
+
+  if (isWalletLocked) {
+    const gateInput = document.getElementById("unlock-pin-input");
+    if (gateInput && document.activeElement !== gateInput) gateInput.focus();
+  }
+  if (state.pinModal) {
+    const targetId = state.pinModal.verified ? "pin-new-input" : "pin-verify-input";
+    const pinEl = document.getElementById(targetId);
+    if (pinEl && document.activeElement !== pinEl) pinEl.focus();
+  }
+}
+
+/* ---------------- balance count-up animation ---------------- */
+function animateBalanceTo(el, walletId, target, currencyCode) {
+  if (!el) return;
+  const sameWallet = balanceAnim.walletId === walletId && balanceAnim.shown !== null;
+  const prev = sameWallet ? balanceAnim.shown : target;
+  if (balanceAnim.raf) cancelAnimationFrame(balanceAnim.raf);
+  if (prev === target) { el.textContent = formatMoney(target, currencyCode); balanceAnim.walletId = walletId; balanceAnim.shown = target; return; }
+  const start = performance.now();
+  const duration = 500;
+  function step(now) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = prev + (target - prev) * eased;
+    el.textContent = formatMoney(val, currencyCode);
+    if (t < 1) {
+      balanceAnim.raf = requestAnimationFrame(step);
+    } else {
+      el.textContent = formatMoney(target, currencyCode);
+      balanceAnim.shown = target;
+      balanceAnim.walletId = walletId;
+      balanceAnim.raf = null;
+    }
+  }
+  balanceAnim.raf = requestAnimationFrame(step);
+}
+
+/* ---------------- event wiring ---------------- */
+function attachEvents() {
+  const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(evt, fn); };
+  const onAll = (selector, evt, fn) => { document.querySelectorAll(selector).forEach((el) => el.addEventListener(evt, fn)); };
+
+  on("btn-theme", "click", toggleTheme);
+  on("import-input", "change", handleImportFile);
+  on("btn-new-wallet", "click", () => { state.showNewWallet = true; state.newWalletAmountError = false; render(); });
+
+  onAll('[data-action="select-wallet"]', "click", (e) => {
+    state.activeWalletId = e.currentTarget.getAttribute("data-wallet-id");
+    state.unlockAttempt = { value: "", error: "" };
+    render();
+  });
+  onAll('[data-action="manage-pin"]', "click", (e) => {
+    e.stopPropagation();
+    openPinManage(e.currentTarget.getAttribute("data-wallet-id"));
+  });
+  on("btn-close-pin-modal", "click", closePinModal);
+  const overlayPin = document.getElementById("overlay-pin");
+  if (overlayPin) overlayPin.addEventListener("click", (e) => { if (e.target === overlayPin) closePinModal(); });
+  const modalPin = document.getElementById("modal-pin");
+  if (modalPin) modalPin.addEventListener("click", (e) => e.stopPropagation());
+  const refocus = (id) => {
+    const el = document.getElementById(id);
+    if (el) { el.focus(); const len = el.value.length; try { el.setSelectionRange(len, len); } catch (err) { /* ignore */ } }
+  };
+  on("pin-verify-input", "input", (e) => {
+    state.pinModal.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+    if (state.pinModal.value.length === 4) { submitPinVerify(); } else { render(); refocus("pin-verify-input"); }
+  });
+  on("pin-new-input", "input", (e) => { state.pinModal.newValue = e.target.value.replace(/\D/g, "").slice(0, 4); render(); refocus("pin-new-input"); });
+  on("pin-confirm-input", "input", (e) => { state.pinModal.confirmValue = e.target.value.replace(/\D/g, "").slice(0, 4); render(); refocus("pin-confirm-input"); });
+  on("btn-pin-save", "click", submitPinSetOrChange);
+  on("btn-pin-remove", "click", removePin);
+  on("btn-lock-wallet", "click", lockActiveWallet);
+  on("unlock-pin-input", "input", (e) => {
+    state.unlockAttempt.value = e.target.value.replace(/\D/g, "").slice(0, 4);
+    state.unlockAttempt.error = "";
+    if (state.unlockAttempt.value.length === 4) { submitUnlockAttempt(); } else { render(); refocus("unlock-pin-input"); }
+  });
+  on("btn-unlock-submit", "click", submitUnlockAttempt);
+  onAll('[data-action="confirm-delete-wallet"]', "click", (e) => {
+    e.stopPropagation();
+    state.confirmDeleteId = e.currentTarget.getAttribute("data-wallet-id");
+    render();
+  });
+  on("btn-cancel-delete", "click", () => { state.confirmDeleteId = null; render(); });
+  on("btn-confirm-delete", "click", () => handleDeleteWallet(state.confirmDeleteId));
+  const overlayConfirm = document.getElementById("overlay-confirm-delete");
+  if (overlayConfirm) overlayConfirm.addEventListener("click", (e) => { if (e.target === overlayConfirm) { state.confirmDeleteId = null; render(); } });
+  const modalConfirm = document.getElementById("modal-confirm-delete");
+  if (modalConfirm) modalConfirm.addEventListener("click", (e) => e.stopPropagation());
+
+  const wallets = document.querySelectorAll('[data-action="open-new-wallet"]');
+  wallets.forEach((el) => el.addEventListener("click", () => { state.showNewWallet = true; state.newWalletAmountError = false; render(); }));
+
+  on("btn-close-new-wallet", "click", () => { state.showNewWallet = false; state.newWalletAmountError = false; render(); });
+  const overlayNew = document.getElementById("overlay-new-wallet");
+  if (overlayNew) overlayNew.addEventListener("click", (e) => { if (e.target === overlayNew) { state.showNewWallet = false; state.newWalletAmountError = false; render(); } });
+  const modalNew = document.getElementById("modal-new-wallet");
+  if (modalNew) modalNew.addEventListener("click", (e) => e.stopPropagation());
+
+  onAll('[data-action="pick-wallet-icon"]', "click", (e) => { state.newWalletIcon = e.currentTarget.getAttribute("data-icon"); render(); });
+  on("input-wallet-name", "input", (e) => { state.newWalletName = e.target.value; });
+  on("input-wallet-amount", "input", (e) => {
+    state.newWalletAmount = e.target.value;
+    if (state.newWalletAmountError) {
+      state.newWalletAmountError = false;
+      e.target.classList.remove("input-error");
+      const errEl = document.getElementById("wallet-amount-error-msg");
+      if (errEl) errEl.remove();
+    }
+  });
+  on("input-wallet-currency", "change", (e) => { state.newWalletCurrency = e.target.value; });
+  on("btn-create-wallet", "click", handleAddWallet);
+
+  on("btn-currency-toggle", "click", () => { state.showCurrencyMenu = !state.showCurrencyMenu; render(); });
+  onAll('[data-action="set-currency"]', "click", (e) => handleChangeCurrency(e.currentTarget.getAttribute("data-code")));
+
+  onAll('[data-action="scroll-left"]', "click", () => scrollCarousel(-1));
+  onAll('[data-action="scroll-right"]', "click", () => scrollCarousel(1));
+
+  onAll('[data-action="set-tx-type"]', "click", (e) => { state.txType = e.currentTarget.getAttribute("data-type"); render(); });
+  on("tx-desc", "input", (e) => { state.txDesc = e.target.value; });
+  on("tx-amount", "input", (e) => { state.txAmount = e.target.value; });
+  on("tx-form", "submit", handleAddTransaction);
+  on("btn-open-calc", "click", () => { state.showCalculator = true; render(); });
+
+  onAll('[data-action="delete-tx"]', "click", (e) => handleDeleteTransaction(e.currentTarget.getAttribute("data-tx-id")));
+
+  on("btn-fab-calc", "click", () => { state.showCalculator = true; render(); });
+  on("btn-close-calc", "click", () => { state.showCalculator = false; render(); });
+  const overlayCalc = document.getElementById("overlay-calc");
+  if (overlayCalc) overlayCalc.addEventListener("click", (e) => { if (e.target === overlayCalc) { state.showCalculator = false; render(); } });
+  const modalCalc = document.getElementById("modal-calc");
+  if (modalCalc) modalCalc.addEventListener("click", (e) => e.stopPropagation());
+  onAll('[data-action="calc-press"]', "click", (e) => calcPress(e.currentTarget.getAttribute("data-label")));
+  on("btn-calc-use", "click", () => {
+    const val = parseFloat(state.calc.display);
+    if (!isNaN(val)) state.txAmount = String(Math.abs(val));
+    state.showCalculator = false;
+    render();
+  });
+
+  // close currency menu on outside click
+  if (state.showCurrencyMenu) {
+    setTimeout(() => {
+      const handler = (e) => {
+        const menu = document.getElementById("currency-menu");
+        const toggle = document.getElementById("btn-currency-toggle");
+        if (menu && !menu.contains(e.target) && e.target !== toggle) {
+          state.showCurrencyMenu = false;
+          render();
+        }
+        document.removeEventListener("click", handler);
+      };
+      document.addEventListener("click", handler);
+    }, 0);
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
